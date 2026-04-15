@@ -1,0 +1,30 @@
+uci -q batch << EOI
+# Configuration Radio 0 (2.4GHz)
+set wireless.radio0.country='FR'
+set wireless.radio0.channel='auto'
+
+# Configuration Radio 1 (5GHz) - Sortie du DFS
+set wireless.radio1.country='FR'
+set wireless.radio1.channel='36'
+set wireless.radio1.htmode='HE80'
+set wireless.radio1.cell_density='0'
+
+# Optimisations Stabilité (Désactivation WED/Steering)
+# Note : Dans un bloc batch, on ne réécrit pas "uci" devant chaque ligne
+set network.globals.packet_steering='0'
+set firewall.@defaults[0].hw_flow_offloading='0'
+set firewall.@defaults[0].flow_offloading='1'
+
+# Système
+set system.@system[0].zonename='Europe/Paris'
+set system.@system[0].timezone='CET-1CEST,M3.5.0,M10.5.0/3'
+
+commit wireless
+commit network
+commit firewall
+commit system
+EOI
+
+# Appliquer les changements
+/etc/init.d/network restart
+/etc/init.d/firewall restart
